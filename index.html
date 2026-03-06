@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pecahan: Setengah dari Sekumpulan Benda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4ECDC4;
+            --secondary: #FFD93D;
+            --accent: #FF6B6B;
+            --bg: #F0F7F4;
+            --text: #2F3E46;
+            --white: #FFFFFF;
+            --border-soft: #E0E0E0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: #1a1a1a;
+            font-family: 'Nunito', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100vw;
+            height: 56.25vw;
+            max-width: 1100px;
+            max-height: 650px;
+            background: var(--bg);
+            position: relative;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            border: 8px solid white;
+            transition: all 0.3s ease;
+        }
+
+        .fullscreen-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255,255,255,0.8);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--text);
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .main-content {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 30px 60px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .slide.active { display: flex; animation: slideIn 0.5s cubic-bezier(0.25, 1, 0.5, 1); }
+
+        @keyframes slideIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        h1 { font-family: 'Fredoka', cursive; font-size: 42px; color: var(--accent); margin-bottom: 10px; }
+        h2 { font-family: 'Fredoka', cursive; font-size: 34px; color: var(--primary); margin-bottom: 15px; }
+        p { font-size: 20px; color: var(--text); font-weight: 700; line-height: 1.4; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; width: 100%; align-items: center; }
+        .card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.05); width: 100%; border-bottom: 5px solid var(--border-soft); text-align: left; }
+
+        .video-box { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 15px; overflow: hidden; border: 4px solid var(--primary); }
+        
+        .explanation-box {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            border: 3px dashed var(--primary);
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            text-align: left;
+        }
+
+        .fraction-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(90deg, var(--accent) 50%, #ddd 50%);
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .bottom-nav {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            border-radius: 0 0 20px 20px;
+            z-index: 10;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 5px 0 #3db1a9; }
+        .btn-primary:hover { background: #5de0d7; }
+        .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #3db1a9; }
+        .btn:disabled { opacity: 0.2; cursor: not-allowed; }
+
+        .dot { width: 10px; height: 10px; background: #e0e0e0; border-radius: 50%; transition: 0.3s; }
+        .dot.active { width: 25px; background: var(--primary); border-radius: 10px; }
+
+        .visual-tebak { display: flex; flex-direction: column; gap: 15px; align-items: center; margin-top: 15px; width: 100%; }
+        .item-row { display: flex; gap: 20px; justify-content: center; padding: 15px 30px; background: white; border: 3px solid var(--border-soft); border-radius: 20px; }
+        .divider-dashed { border-right: 3px dashed var(--accent); height: 50px; margin: 0 10px; }
+        .answer-box { font-size: 24px; color: var(--accent); font-weight: 900; background: var(--secondary); padding: 10px 30px; border-radius: 15px; display: none; margin-top: 10px; border: 4px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .btn-check { background: var(--secondary); color: #554a1a; box-shadow: 0 5px 0 #d4b124; margin-top: 15px; cursor: pointer; }
+
+        .step-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px;
+            flex: 1;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-top: 5px solid var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+    <button class="fullscreen-btn" onclick="toggleFullscreen()"><i class="fa-solid fa-expand" id="fsIcon"></i></button>
+
+    <div class="main-content">
+        <!-- Slide 1: Welcome -->
+        <div class="slide active">
+            <div style="font-size: 80px; margin-bottom: 10px;">🍎🍎 | 🍎🍎</div>
+            <h1>Setengah dari Sekumpulan Benda</h1>
+            <p>Belajar Membagi Kelompok dengan Adil!</p>
+            <button class="btn btn-primary" style="margin-top: 35px; font-size: 20px;" onclick="changeSlide(1)">Ayo Mulai! <i class="fa-solid fa-play"></i></button>
+        </div>
+
+        <!-- Slide 2: Lagu Nasional -->
+        <div class="slide">
+            <h2>🇮🇩 Lagu Nasional</h2>
+            <div class="grid-2">
+                <div class="video-box">
+                    <iframe width="100%" height="100%" src="https://www.youtube.com/embed/UuPaS81n0xg" frameborder="0" allowfullscreen></iframe>
+                </div>
+                <div class="card">
+                    <p style="text-align: center;">Mari bernyanyi <strong>Indonesia Raya</strong> dengan semangat!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Pertanyaan Pemantik -->
+        <div class="slide">
+            <h2>🧐 Ingat Cerita Ini?</h2>
+            <div class="grid-2">
+                <div style="background: var(--secondary); padding: 25px; border-radius: 20px; font-size: 24px; font-weight: 800; color: #554a1a;">
+                    "Ada 4 apel. Kalau Ibu minta setengahnya, berapa yang Ibu dapat?"
+                </div>
+                <div style="font-size: 80px;">🍎🍎<br>🍎🍎</div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Video Pembelajaran -->
+        <div class="slide">
+            <h2>🎥 Mari Menyimak Video</h2>
+            <p style="margin-bottom: 20px;">Tonton penjelasan seru tentang pecahan di bawah ini!</p>
+            <div class="video-box" style="max-width: 650px; margin: 0 auto;">
+                <iframe width="100%" height="100%" src="https://www.youtube.com/embed/KlFOThqH52E" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- SLIDE BARU 5: Apa itu Setengah dari Kumpulan? -->
+        <div class="slide">
+            <h2>💡 Apa itu Setengah?</h2>
+            <div style="display: flex; align-items: center; gap: 30px; margin-top: 20px;">
+                <div class="fraction-circle"></div>
+                <div style="text-align: left; max-width: 500px;">
+                    <p style="font-size: 24px; color: var(--accent);">Setengah artinya dibagi 2!</p>
+                    <p style="font-weight: normal; margin-top: 10px;">Jika kita punya banyak benda, kita harus membaginya menjadi <b>dua bagian yang sama banyak</b>.</p>
+                </div>
+            </div>
+            <div class="explanation-box">
+                <span style="font-size: 40px;">🍭🍭</span>
+                <p>Misal ada 2 permen. Setengahnya adalah 1 permen.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE BARU 6: Cara Menghitung Setengah -->
+        <div class="slide">
+            <h2>📝 Cara Mudah Menghitungnya</h2>
+            <p>Ikuti langkah "Satu untukku, satu untukmu":</p>
+            <div style="display: flex; gap: 15px; margin-top: 25px; width: 100%;">
+                <div class="step-card">
+                    <div style="font-size: 30px;">1️⃣</div>
+                    <p style="font-size: 16px;">Siapkan semua benda dalam satu wadah.</p>
+                </div>
+                <div class="step-card">
+                    <div style="font-size: 30px;">2️⃣</div>
+                    <p style="font-size: 16px;">Siapkan 2 wadah kosong baru.</p>
+                </div>
+                <div class="step-card">
+                    <div style="font-size: 30px;">3️⃣</div>
+                    <p style="font-size: 16px;">Pindahkan satu per satu secara bergantian sampai habis.</p>
+                </div>
+            </div>
+            <p style="margin-top: 20px; color: var(--primary);">Isi di salah satu wadah itulah jawabannya!</p>
+        </div>
+
+        <!-- SLIDE BARU 7: Contoh Nyata -->
+        <div class="slide">
+            <h2>🍩 Contoh: 4 Donat</h2>
+            <p>Mari kita bagi 4 donat menjadi 2 bagian sama banyak:</p>
+            <div style="margin-top: 30px;">
+                <div style="font-size: 40px; margin-bottom: 10px;">🍩🍩 🍩🍩</div>
+                <div style="display: flex; justify-content: center; gap: 50px; align-items: center;">
+                    <div style="border: 3px solid var(--primary); padding: 15px; border-radius: 15px; background: white;">
+                        <span style="font-size: 35px;">🍩🍩</span>
+                        <p style="font-size: 14px;">Kelompok A</p>
+                    </div>
+                    <div style="font-size: 30px; color: var(--accent); font-weight: 900;">=</div>
+                    <div style="border: 3px solid var(--primary); padding: 15px; border-radius: 15px; background: white;">
+                        <span style="font-size: 35px;">🍩🍩</span>
+                        <p style="font-size: 14px;">Kelompok B</p>
+                    </div>
+                </div>
+                <p style="margin-top: 20px; background: var(--secondary); display: inline-block; padding: 10px 20px; border-radius: 10px;">Jadi, setengah dari 4 adalah <b>2</b>!</p>
+            </div>
+        </div>
+
+        <!-- Slide Tebak-tebakan -->
+        <div class="slide" id="tebak1">
+            <h2>✏️ Ayo Berlatih!</h2>
+            <p>Berapa setengah dari <b>6 Pensil</b>?</p>
+            <div class="visual-tebak">
+                <div class="item-row">
+                    <span style="font-size: 40px;">✏️✏️✏️</span>
+                    <div class="divider-dashed"></div>
+                    <span style="font-size: 40px;">✏️✏️✏️</span>
+                </div>
+                <button class="btn btn-check" onclick="revealAnswer('tebak1')">Cek Jawaban</button>
+                <div class="answer-box">Jawabannya: 3</div>
+            </div>
+        </div>
+
+        <div class="slide" id="tebak2">
+            <h2>🔵 Berapa Setengahnya?</h2>
+            <p>Berapa setengah dari <b>8 Kelereng</b>?</p>
+            <div class="visual-tebak">
+                <div class="item-row">
+                    <span style="font-size: 40px;">🔵🔵🔵🔵</span>
+                    <div class="divider-dashed"></div>
+                    <span style="font-size: 40px;">🔵🔵🔵🔵</span>
+                </div>
+                <button class="btn btn-check" onclick="revealAnswer('tebak2')">Cek Jawaban</button>
+                <div class="answer-box">Jawabannya: 4</div>
+            </div>
+        </div>
+
+        <!-- Slide Kerja Kelompok -->
+        <div class="slide">
+            <div style="font-size: 100px; color: var(--primary);"><i class="fa-solid fa-users"></i></div>
+            <h1>Waktunya Kerja Kelompok!</h1>
+            <p>Dapatkan LKPD dari Bapak/Ibu Guru dan kerjakan bersama temanmu ya.</p>
+        </div>
+
+        <!-- Slide Gim -->
+        <div class="slide">
+            <div style="font-size: 80px;">🎮</div>
+            <h2>Main Gim Pecahan</h2>
+            <p>Klik tombol di bawah untuk mencoba tantangan seru!</p>
+            <a href="https://gepecahan.vercel.app/" target="_blank" class="btn btn-primary" style="margin-top: 20px; text-decoration: none; font-size: 20px; padding: 15px 30px;">MAIN SEKARANG!</a>
+        </div>
+
+        <!-- Slide Penutup -->
+        <div class="slide">
+            <div style="font-size: 90px;">🏆</div>
+            <h1>Hebat!</h1>
+            <p>Kamu sudah belajar banyak hari ini. Teruslah berlatih!</p>
+        </div>
+    </div>
+
+    <!-- Navigasi -->
+    <div class="bottom-nav">
+        <button class="btn" id="prev" onclick="changeSlide(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+        <div style="display: flex; gap: 8px;" id="dotContainer"></div>
+        <button class="btn btn-primary" id="next" onclick="changeSlide(1)">LANJUT <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+</div>
+
+<audio id="soundWhoosh" preload="auto">
+    <source src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    let current = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dotContainer = document.getElementById('dotContainer');
+    const soundWhoosh = document.getElementById('soundWhoosh');
+
+    slides.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (i === 0 ? ' active' : '');
+        dotContainer.appendChild(dot);
+    });
+
+    function toggleFullscreen() {
+        const elem = document.getElementById('app');
+        if (!document.fullscreenElement) elem.requestFullscreen();
+        else document.exitFullscreen();
+    }
+
+    function revealAnswer(slideId) {
+        document.getElementById(slideId).querySelector('.answer-box').style.display = 'block';
+    }
+
+    function changeSlide(n) {
+        if (current + n >= 0 && current + n < slides.length) {
+            soundWhoosh.currentTime = 0;
+            soundWhoosh.play().catch(e => {});
+            current += n;
+            slides.forEach((s, i) => s.classList.toggle('active', i === current));
+            document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+            document.getElementById('prev').disabled = current === 0;
+            document.getElementById('next').style.visibility = (current === slides.length -1) ? 'hidden' : 'visible';
+        }
+    }
+</script>
+
+</body>
+</html>
